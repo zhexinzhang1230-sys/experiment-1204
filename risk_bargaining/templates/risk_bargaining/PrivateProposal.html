@@ -1,0 +1,26 @@
+{% extends "global/Page.html" %}
+{% load otree static %}
+
+{% block title %}Your private choice{% endblock %}
+{% block content %}
+<div class="study-kicker">Stage 3 · Your own view</div>
+<div class="study-condition {{ treatment_class }}">{{ condition_title }}</div>
+<div class="study-panel mt-3">
+    <p><strong>How you got your Stage 2 tokens</strong></p>
+    <p>{{ stage2_rule }}</p>
+</div>
+<h2 class="h4 mt-3">Stage 2 result</h2>
+<div class="study-amounts">
+    <div class="study-amount">You<strong>{{ endowment }} tokens for Stage 2</strong></div>
+    <div class="study-amount">Your partner<strong>{{ partner_endowment }} tokens for Stage 2</strong></div>
+</div>
+<div class="study-panel">
+    <p>These are the results of Stage 2. You and your partner will keep these same token amounts for Stage 3.</p>
+    <p>You are still with the same partner. These tokens are separate from Stage 1.</p>
+</div>
+<h2 class="h4 mt-4">Stage 3 private choice</h2>
+<p class="study-lead">Choose the amount you would like your group to invest. Your partner will not see this choice.</p>
+{{ formfield 'private_proposal' label='Your choice (0 to 100 tokens)' }}
+{{ next_button }}
+{% endblock %}
+

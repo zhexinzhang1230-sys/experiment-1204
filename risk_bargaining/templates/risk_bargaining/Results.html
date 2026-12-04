@@ -1,0 +1,18 @@
+{% extends "global/Page.html" %}
+{% load otree static %}
+
+{% block title %}Your result{% endblock %}
+{% block content %}
+<div class="study-kicker">Complete · Stages 1–3</div>
+<div class="study-condition {{ treatment_class }}">{{ condition_title }}</div>
+<div class="study-results-total">Payment from {{ payment_stage }}: {{ final_payoff|to2 }} tokens</div>
+<div class="study-panel">
+    <p><strong>Stage 1 personal result</strong><br>{{ stage1_payoff|to2 }} tokens</p>
+    <p><strong>Stage 1 amount used for payment</strong><br>{{ stage1_payment_value|to2 }} tokens</p>
+    <p><strong>Stage 3 group investment</strong><br>{{ investment }} tokens</p>
+    <p><strong>Stage 3 group total</strong><br>{{ stage3_payoff|to2 }} tokens ({{ stage3_personal_payoff|to2 }} each)</p>
+</div>
+<p class="study-muted">For final payment, both Stage 1 and Stage 3 pay one personal half-share. Stage 2 tokens are separate and are not added to the final payment.</p>
+<p>{% if agreement_reached %}You and your partner confirmed the same amount.{% else %}You did not both confirm the same amount in time, so the computer chose an amount at random.{% endif %}</p>
+{% endblock %}
+

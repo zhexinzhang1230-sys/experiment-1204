@@ -1,0 +1,30 @@
+{% extends "global/Page.html" %}
+{% load otree static %}
+
+{% block title %}Your group and next step{% endblock %}
+{% block content %}
+<div class="study-kicker">Stage 2 · Your group</div>
+<div class="study-condition {{ treatment_class }}">{{ condition_title }}</div>
+<p class="study-lead">You are now in a group with one other participant.</p>
+<div class="study-panel">
+    <p><strong>How your Stage 2 tokens are assigned</strong></p>
+    <p>{{ split_message }}</p>
+</div>
+{% if treatment == 'T1' or treatment == 'T2' %}
+<div class="study-amounts">
+    <div class="study-amount">You<strong>{{ endowment }} tokens</strong></div>
+    <div class="study-amount">Your partner<strong>{{ partner_endowment }} tokens</strong></div>
+</div>
+{% endif %}
+<div class="study-panel">
+    <p><strong>Next:</strong> {{ task_message }}</p>
+    <p>These tokens are for Stage 2. They are separate from your Stage 1 tokens and result. After this step, the same token amounts and the same partner will continue into Stage 3.</p>
+    <p class="study-muted">The computer chose your task and token rule at random.</p>
+</div>
+{% if treatment == 'T1' or treatment == 'T2' %}
+<button class="btn btn-primary" type="submit">Click Next to start your break</button>
+{% else %}
+<button class="btn btn-primary" type="submit">Click Next to start typing</button>
+{% endif %}
+{% endblock %}
+

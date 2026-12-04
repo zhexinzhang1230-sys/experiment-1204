@@ -1,0 +1,33 @@
+{% extends "global/Page.html" %}
+{% load otree static %}
+
+{% block title %}How the experiment works{% endblock %}
+{% block content %}
+<div class="study-kicker">Welcome · 3 stages</div>
+<p class="study-lead">You will complete three stages. Stage 1 is done by yourself. In Stages 2 and 3, you will work with the same partner.</p>
+<div class="study-panel">
+    <p><strong>Stage 1 · Your own investment</strong></p>
+    <p>You choose how many of your 100 Stage 1 tokens to invest.</p>
+    <p><strong>Stage 2 · Your group task</strong></p>
+    <p>You and one partner complete either a rest task or a typing task. You receive a separate Stage 2 token amount.</p>
+    <p><strong>Stage 3 · Your group investment</strong></p>
+    <p>You and the same partner choose one investment together. Stage 3 uses the same Stage 2 token amounts and the same partner.</p>
+</div>
+<div class="study-rule">
+    <p><strong>How your payment is decided</strong></p>
+    <p>After all three stages, the computer randomly chooses either Stage 1 or Stage 3 for payment. You are paid only for the stage it chooses.</p>
+    <p>If Stage 1 is chosen, half of your personal Stage 1 result is paid to you. If Stage 3 is chosen, half of your group’s Stage 3 total is paid to you.</p>
+    <p>This keeps the two stages comparable: in both cases, your final payment is one personal half-share.</p>
+    <p>Stage 2 tokens are used to set up Stage 3, but they are not added to your payment.</p>
+</div>
+<div class="study-rule">
+    <p><strong>Stage 1 instructions</strong></p>
+    <p>Choose any whole number from 0 to 100. The tokens you do not invest stay safe.</p>
+    <p>There is a 50% chance it works and a 50% chance it does not.</p>
+    <p>If it works, you get your safe tokens plus 2.5 times the amount you invested. If it does not work, you get only your safe tokens.</p>
+    <p>These rules apply only to Stage 1. Stage 2 starts with new, separate tokens.</p>
+</div>
+<p class="study-muted">The next pages will explain what to do at each step.</p>
+{{ next_button }}
+{% endblock %}
+

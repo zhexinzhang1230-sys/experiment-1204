@@ -1,0 +1,7 @@
+{% extends "otree/WaitPage.html" %}
+{% load otree static %}
+
+{% block internal_styles %}
+    {{ super() }}
+    <link rel="stylesheet" href="{% static 'risk_bargaining/study.css' %}">
+{% endblock %}
