@@ -9,6 +9,10 @@
     --study-soft: #f6f9fc;
 }
 
+  .powered-by-otree {
+        display: none !important;
+    }
+
 body {
     color: var(--study-ink);
     background: radial-gradient(circle at top left, #e8f1fb 0, transparent 35%), var(--study-bg);
@@ -145,14 +149,19 @@ body {
 }
 
 .study-chat {
-    min-height: 170px;
-    max-height: 230px;
-    overflow-y: auto;
     margin: 16px 0 10px;
     padding: 12px;
     border: 1px solid var(--study-line);
     border-radius: 11px;
     background: #fbfdff;
+}
+
+.study-chat .otree-chat__messages {
+    height: 90px;
+}
+
+.study-chat .otree-chat__input {
+    min-height: 38px;
 }
 
 .study-chat-line {
@@ -161,6 +170,26 @@ body {
     border-radius: 8px;
     background: #edf5ff;
     overflow-wrap: anywhere;
+}
+
+.typing-timer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 18px 0;
+    padding: 16px 20px;
+    border: 2px solid var(--study-blue);
+    border-radius: 12px;
+    background: #edf5ff;
+    color: var(--study-blue-dark);
+    font-weight: 700;
+}
+
+.typing-timer strong {
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
 }
 
 .typing-target {

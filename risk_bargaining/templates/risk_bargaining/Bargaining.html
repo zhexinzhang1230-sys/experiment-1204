@@ -1,75 +1,82 @@
 {% extends "global/Page.html" %}
 {% load otree static %}
 
-{% block title %}Choose one group investment{% endblock %}
+{% block title %}Stage 3: Choose together{% endblock %}
 {% block content %}
-<div class="study-kicker">Stage 3 · Talk with your partner</div>
-<div class="study-condition {{ treatment_class }}">{{ condition_title }}</div>
-<p class="study-lead">You have three minutes to talk with your partner and choose one amount.</p>
+<div class="study-condition {{ treatment_class }}">You belong to {{ condition_title }}.</div>
+<p>You are still with the same partner you had in Stage 2.</p>
+<p class="study-lead">You and your partner have 10 minutes to chat and agree on how much your group will invest.</p>
 <div class="study-amounts">
-    <div class="study-amount">You<strong>{{ endowment }} tokens for Stage 2</strong></div>
-    <div class="study-amount">Your partner<strong>{{ partner_endowment }} tokens for Stage 2</strong></div>
+    <div class="study-amount">You have<strong>${{ endowment }}</strong></div>
+    <div class="study-amount">Your partner has<strong>${{ partner_endowment }}</strong></div>
 </div>
 <div class="study-rule">
-    <p>These are the same token amounts and the same partner from Stage 2. They are separate from Stage 1.</p>
-    <p>If you both confirm the same amount, that amount is used. If time runs out first, the computer chooses a whole number from 0 to 100.</p>
-    <p>The group keeps 100 tokens minus the amount invested. There is a 50% chance the investment returns 2.5 times its value and a 50% chance it returns nothing. The total is split equally.</p>
+    <p>These are the amounts you and your partner got in Stage 2. Your group has $10 in all. Your group keeps any money it does not invest.</p>
+    <p>The investment has a 50% chance of a positive return. Then your group gets back the money it invested, plus 1.5 times that amount as extra money. There is also a 50% chance of no return. Then your group loses the money it invested.</p>
+    <p>After the investment, you get {{ your_share_percent }}% of the group's Stage 3 final amount. Your partner gets {{ partner_share_percent }}%.</p>
+    <p>If you both confirm the same amount, your group invests that amount. If either of you chooses not to invest, or you do not agree within 10 minutes, there is no investment. Your Stage 2 money becomes your Stage 3 final amount.</p>
 </div>
 <div class="study-panel">
-    <p><strong>How confirmation works</strong></p>
-    <p>Moving the slider changes only your current choice. Click Confirm to save it.</p>
-    <p>After you confirm, moving the slider does not change your saved choice. To change it, move the slider and click Confirm again.</p>
-    <p>If the two saved choices are different, both of you will be notified. When they match, you will continue automatically.</p>
+    <p><strong>How to choose</strong></p>
+    <p>You and your partner each choose an amount with your own slider. Click Confirm to save your choice. You can change it by moving your slider and clicking Confirm again.</p>
+    <p>Your partner cannot see the amount you chose. If you and your partner confirm different amounts, the page tells you both that the amounts do not match. It does not show either amount. If you both confirm the same amount, that amount is final.</p>
+    <p>Either of you can click Do not invest before you agree. This ends Stage 3 without an investment.</p>
 </div>
-<div class="study-chat mb-4" aria-label="Chat with your partner">
+<div class="study-chat mb-3" aria-label="Chat with your partner">
     <p class="fw-semibold mb-2">Chat with your partner</p>
     {{ chat }}
 </div>
-<label for="joint_slider" class="form-label fw-semibold">Amount you suggest</label>
-<div class="d-flex justify-content-between small text-secondary"><span>0 (all safe)</span><span>100 (all risky)</span></div>
-<input id="joint_slider" type="range" class="form-range" min="0" max="100" step="1" value="{{ initial_offer }}" aria-label="Choose a joint investment">
-<input type="hidden" name="negotiation_offer" id="negotiation_offer" value="{{ initial_offer }}">
-<p class="text-center fs-5 fw-semibold"><span id="joint_amount">{{ initial_offer }}</span> tokens proposed</p>
+<label for="joint_slider" class="form-label fw-semibold">How much do you want your group to invest?</label>
+<div class="d-flex justify-content-between small text-secondary"><span>$0</span><span>$10</span></div>
+<input id="joint_slider" type="range" class="form-range" min="0" max="10" step="1" value="{{ initial_offer }}" aria-label="Choose a joint investment">
+<p class="text-center fs-5 fw-semibold">Your choice for the group: $<span id="joint_amount">{{ initial_offer }}</span></p>
+<p class="study-muted">If this is your group's choice, your Stage 3 final amount could be:</p>
 <div class="study-amounts">
-    <div class="study-amount">If it works<strong><span id="joint_success">{{ initial_success_team|to2 }}</span> tokens for both</strong></div>
-    <div class="study-amount">If it does not work<strong><span id="joint_failure">{{ initial_failure_team|to2 }}</span> tokens for both</strong></div>
+    <div class="study-amount">Positive return<strong>$<span id="joint_success">{{ initial_success_personal|to2 }}</span></strong></div>
+    <div class="study-amount">No return<strong>$<span id="joint_failure">{{ initial_failure_personal|to2 }}</span></strong></div>
 </div>
 <div class="study-panel" aria-live="polite">
-    <p id="partner_offer_status">Waiting for your partner to confirm a choice.</p>
-    <p id="agreement_status">Choose an amount, then confirm it. Both of you must confirm the same amount.</p>
+    <p id="partner_offer_status">Your partner has not confirmed an amount yet.</p>
+    <p id="agreement_status">Choose an amount and click Confirm.</p>
 </div>
-<button id="confirm_offer" type="button" class="btn btn-outline-primary">Confirm this choice</button>
+<button id="confirm_offer" type="button" class="btn btn-outline-primary">Confirm</button>
+<button id="decline_investment" type="button" class="btn btn-outline-secondary ms-2">Do not invest</button>
 <button id="continue_after_agreement" type="submit" class="btn btn-primary ms-2" disabled style="display:none">Continue</button>
 {% endblock %}
 {% block scripts %}
 <script>
 const jointSlider = document.getElementById('joint_slider');
 const confirmButton = document.getElementById('confirm_offer');
+const declineButton = document.getElementById('decline_investment');
 const continueButton = document.getElementById('continue_after_agreement');
-const ownId = String(js_vars.id_in_group);
-const partnerId = ownId === '1' ? '2' : '1';
+const yourShare = {{ endowment }} / 10;
 let confirmedAmount = null;
-let submittingAgreement = false;
+let submittingDecision = false;
 
 function updateJointDisplay() {
   const investment = Number(jointSlider.value);
-  const safe = 100 - investment;
-  document.getElementById('negotiation_offer').value = investment;
+  const safe = 10 - investment;
   document.getElementById('joint_amount').textContent = investment;
-  document.getElementById('joint_success').textContent = (safe + 2.5 * investment).toFixed(1);
-  document.getElementById('joint_failure').textContent = safe.toFixed(1);
+  document.getElementById('joint_success').textContent = ((safe + 2.5 * investment) * yourShare).toFixed(2);
+  document.getElementById('joint_failure').textContent = (safe * yourShare).toFixed(2);
 }
 jointSlider.addEventListener('input', function () {
   updateJointDisplay();
   if (confirmedAmount !== null) {
     document.getElementById('agreement_status').textContent =
-      `You already confirmed ${confirmedAmount} tokens. Click Confirm again to replace it.`;
+      `You confirmed $${confirmedAmount}. Click Confirm again to change it.`;
   }
 });
 updateJointDisplay();
 
 confirmButton.addEventListener('click', function () {
   liveSend({type: 'confirm', amount: Number(jointSlider.value)});
+});
+
+declineButton.addEventListener('click', function () {
+  if (window.confirm('Do not invest? Your Stage 2 money will be your Stage 3 final amount.')) {
+    liveSend({type: 'decline'});
+  }
 });
 
 function liveRecv(data) {
@@ -80,17 +87,22 @@ function liveRecv(data) {
     confirmedAmount = message.own_confirmation;
     const ownConfirmed = confirmedAmount !== null;
     const partnerConfirmed = message.partner_confirmed;
-    if (message.agreement) {
-      jointSlider.value = message.investment;
-      updateJointDisplay();
+    if (message.agreement || message.declined) {
+      if (message.agreement) {
+        jointSlider.value = message.investment;
+        updateJointDisplay();
+      }
       jointSlider.disabled = true;
       confirmButton.disabled = true;
+      declineButton.disabled = true;
       continueButton.disabled = false;
       continueButton.style.display = '';
-      document.getElementById('agreement_status').textContent = `You both confirmed ${message.investment} tokens. Click Continue when ready.`;
-      document.getElementById('partner_offer_status').textContent = 'Your partner confirmed the same choice.';
-      if (!submittingAgreement) {
-        submittingAgreement = true;
+      document.getElementById('agreement_status').textContent = message.agreement
+        ? `You both confirmed $${message.investment}. Moving on now.`
+        : 'One of you chose not to invest. Your Stage 2 money is your Stage 3 final amount. Moving on now.';
+      document.getElementById('partner_offer_status').textContent = message.agreement ? 'Your choices match.' : '';
+      if (!submittingDecision) {
+        submittingDecision = true;
         setTimeout(function () {
           document.getElementById('form').submit();
         }, 400);
@@ -99,21 +111,21 @@ function liveRecv(data) {
       continueButton.disabled = true;
       continueButton.style.display = 'none';
       if (message.confirmation_mismatch) {
-        document.getElementById('partner_offer_status').textContent = 'Your partner also confirmed a choice, but the two confirmations do not match.';
-        document.getElementById('agreement_status').textContent = 'Your confirmed amounts do not match. Change your amount and click Confirm again.';
+        document.getElementById('partner_offer_status').textContent = 'Your partner confirmed an amount, but your choices do not match.';
+        document.getElementById('agreement_status').textContent = 'Move the slider and click Confirm again.';
       } else if (ownConfirmed && partnerConfirmed) {
-        document.getElementById('partner_offer_status').textContent = 'Both of you have confirmed a choice.';
-        document.getElementById('agreement_status').textContent = 'Waiting for the confirmation to finish.';
+        document.getElementById('partner_offer_status').textContent = 'You both confirmed an amount.';
+        document.getElementById('agreement_status').textContent = 'Please wait.';
       } else if (partnerConfirmed) {
-        document.getElementById('partner_offer_status').textContent = 'Your partner has confirmed a choice.';
+        document.getElementById('partner_offer_status').textContent = 'Your partner confirmed an amount.';
         document.getElementById('agreement_status').textContent = ownConfirmed
-          ? `You confirmed ${confirmedAmount} tokens. Waiting for your partner.`
-          : 'Choose the same amount as your partner, then click Confirm.';
+          ? `You confirmed $${confirmedAmount}. Please wait.`
+          : 'Choose an amount and click Confirm.';
       } else {
-        document.getElementById('partner_offer_status').textContent = 'Your partner has not confirmed a choice yet.';
+        document.getElementById('partner_offer_status').textContent = 'Your partner has not confirmed an amount yet.';
         document.getElementById('agreement_status').textContent = ownConfirmed
-          ? `You confirmed ${confirmedAmount} tokens. Waiting for your partner to confirm.`
-          : 'Choose an amount, then click Confirm. Both of you need to confirm the same amount.';
+          ? `You confirmed $${confirmedAmount}. Please wait for your partner.`
+          : 'Choose an amount and click Confirm.';
       }
     }
   });

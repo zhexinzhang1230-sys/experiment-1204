@@ -1,32 +1,43 @@
 {% extends "global/Page.html" %}
 {% load otree static %}
 
-{% block title %}Typing task{% endblock %}
+{% block title %}Stage 2: Typing{% endblock %}
 {% block content %}
-<div class="study-kicker">Stage 2 · Typing group</div>
-<p class="study-lead">Type the characters exactly as shown. The task should take about two minutes.</p>
+<p class="study-lead">Type four lines of letters. There is no time limit.</p>
+<p>Type each letter exactly as you see it. The clock shows how long you have been typing.</p>
+<div class="typing-timer" role="timer" aria-label="Time spent typing">
+    <span>Time so far</span>
+    <strong id="typing_timer">00:00</strong>
+</div>
 <div class="study-panel">
     <div class="d-flex justify-content-between align-items-center mb-2">
-        <strong>String <span id="string_number">1</span> of 8</strong>
-        <span class="study-muted">24 characters in each string</span>
+        <strong>Line <span id="string_number">1</span> of 4</strong>
+        <span class="study-muted">24 letters in each line</span>
     </div>
     <div class="progress mb-3" role="progressbar" aria-label="Typing task progress">
         <div id="typing_progress" class="progress-bar" style="width: 0%"></div>
     </div>
-    <div id="target_string" class="typing-target" aria-label="Target character string"></div>
+    <div id="target_string" class="typing-target" aria-label="Letters to type"></div>
     <label class="form-label fw-semibold mt-3" for="typing_entry">Type it here</label>
     <input id="typing_entry" type="text" class="form-control typing-entry" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="typing_feedback">
-    <p id="typing_feedback" class="study-help mt-2" aria-live="polite">Type carefully. Copy and paste are not available.</p>
+    <p id="typing_feedback" class="study-help mt-2" aria-live="polite">Type the letters yourself. You cannot paste them.</p>
 </div>
 <input type="hidden" name="typing_seconds" id="typing_seconds" value="">
 <input type="hidden" name="typing_text" id="typing_text" value="">
-<button id="next_string" type="button" class="btn btn-primary" disabled>Next string</button>
+<button id="next_string" type="button" class="btn btn-primary" disabled>Next line</button>
 <button id="finish_typing" type="submit" class="btn btn-primary" disabled style="display:none">Finish task</button>
 {% endblock %}
 {% block scripts %}
 <script>
 const targetStrings = js_vars.target_strings;
 const startedAt = performance.now();
+const timer = document.getElementById('typing_timer');
+function updateTimer() {
+  const seconds = Math.floor((performance.now() - startedAt) / 1000);
+  timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+updateTimer();
+setInterval(updateTimer, 1000);
 const entry = document.getElementById('typing_entry');
 const targetBox = document.getElementById('target_string');
 const feedback = document.getElementById('typing_feedback');
@@ -48,7 +59,7 @@ function showCurrentString() {
   nextButton.style.display = currentIndex === targetStrings.length - 1 ? 'none' : '';
   finishButton.style.display = currentIndex === targetStrings.length - 1 ? '' : 'none';
   finishButton.disabled = true;
-  feedback.textContent = 'Type carefully. Copy and paste are not available.';
+  feedback.textContent = 'Type the letters yourself. You cannot paste them.';
   feedback.className = 'study-help mt-2';
 }
 
@@ -57,15 +68,15 @@ entry.addEventListener('input', function () {
   const matchesSoFar = expected.startsWith(entry.value);
   errorLocked = !matchesSoFar;
   if (errorLocked) {
-    feedback.textContent = 'That character is not right. Press Backspace and try again.';
+    feedback.textContent = 'That letter is not right. Press Backspace and try again.';
     feedback.className = 'typing-error mt-2';
   } else if (entry.value === expected) {
-    feedback.textContent = 'Correct. Go to the next string.';
+    feedback.textContent = 'Correct. Go to the next line.';
     feedback.className = 'typing-correct mt-2';
     nextButton.disabled = currentIndex === targetStrings.length - 1;
     finishButton.disabled = currentIndex !== targetStrings.length - 1;
   } else {
-    feedback.textContent = 'Keep typing. The letters must match exactly.';
+    feedback.textContent = 'Keep going. Each letter must match.';
     feedback.className = 'study-help mt-2';
     nextButton.disabled = true;
     finishButton.disabled = true;

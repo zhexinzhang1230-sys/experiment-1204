@@ -1,27 +1,23 @@
 {% extends "global/Page.html" %}
 {% load otree static %}
 
-{% block title %}Your first investment{% endblock %}
+{% block title %}Stage 1: Your choice{% endblock %}
 {% block content %}
-<div class="study-kicker">Stage 1 · Your choice</div>
-<p class="study-lead">Move the slider to choose how many tokens to invest.</p>
+<p class="study-lead">You have $10. Choose how much to invest, from $0 to $10. You can choose $0 or $10.</p>
 <div class="study-panel">
-    <p>You have 100 tokens. The amount you do not invest stays safe.</p>
-    <p class="study-muted">You can choose any whole number from 0 to 100.</p>
+    <p>You always keep the money you do not invest, no matter what happens to your investment.</p>
+    <p>The investment has a 50% chance of a positive return. If that happens, you get back the money you invested, plus 1.5 times that amount as extra money.</p>
+    <p>There is also a 50% chance of no return. If that happens, you lose the money you invested.</p>
 </div>
-<label for="stage1_slider" class="form-label fw-semibold">Your investment</label>
-<div class="d-flex justify-content-between small text-secondary"><span>0 (all safe)</span><span>100 (all risky)</span></div>
-<input id="stage1_slider" type="range" class="form-range" min="0" max="100" step="1" value="{{ initial_investment }}" aria-label="Choose your investment">
+<label for="stage1_slider" class="form-label fw-semibold">How much will you invest?</label>
+<div class="d-flex justify-content-between small text-secondary"><span>$0</span><span>$10</span></div>
+<input id="stage1_slider" type="range" class="form-range" min="0" max="10" step="1" value="{{ initial_investment }}" aria-label="Choose how much to invest">
 <input type="hidden" name="stage1_investment" id="stage1_investment" value="{{ initial_investment }}">
-<p class="text-center fs-5 fw-semibold"><span id="investment_amount">{{ initial_investment }}</span> tokens invested</p>
+<p class="text-center fs-5 fw-semibold">You chose to invest $<span id="investment_amount">{{ initial_investment }}</span>.</p>
+<p class="study-muted">At the end of the experiment, your Stage 1 final amount could be:</p>
 <div class="study-amounts">
-    <div class="study-amount">If it works<strong><span id="success_amount">175</span> tokens</strong></div>
-    <div class="study-amount">If it does not work<strong><span id="failure_amount">50</span> tokens</strong></div>
-</div>
-<div class="study-panel">
-    <p>There is a 50% chance of working and a 50% chance of not working.</p>
-    <p>If it works, you get your safe tokens plus 2.5 times your investment. If it does not work, you get only your safe tokens.</p>
-    <p class="study-muted">These numbers are for Stage 1 only. Stage 2 starts with new tokens.</p>
+    <div class="study-amount">Positive return<strong>$<span id="success_amount">0.00</span></strong></div>
+    <div class="study-amount">No return<strong>$<span id="failure_amount">0.00</span></strong></div>
 </div>
 {{ next_button }}
 {% endblock %}
@@ -30,14 +26,13 @@
 const slider = document.getElementById('stage1_slider');
 function updateStage1Display() {
   const investment = Number(slider.value);
-  const safe = 100 - investment;
+  const kept = 10 - investment;
   document.getElementById('stage1_investment').value = investment;
   document.getElementById('investment_amount').textContent = investment;
-  document.getElementById('success_amount').textContent = (safe + 2.5 * investment).toFixed(1);
-  document.getElementById('failure_amount').textContent = safe;
+  document.getElementById('success_amount').textContent = (kept + 2.5 * investment).toFixed(2);
+  document.getElementById('failure_amount').textContent = kept.toFixed(2);
 }
 slider.addEventListener('input', updateStage1Display);
 updateStage1Display();
 </script>
 {% endblock %}
-

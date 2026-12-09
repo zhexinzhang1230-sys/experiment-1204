@@ -1,193 +1,68 @@
-# 实验项目：启动、测试与故障检查
+# Risk Bargaining Experiment
 
-这份说明介绍如何用 PyCharm 启动 oTree，以及怎样检查实验页面和四种 Stage 2 条件。
+This is an oTree experiment with three stages. All text shown to participants is in English and uses simple words.
 
-## 0. 解决 PyCharm 的 `untrusted` 和 `No Python interpreter` 问题
+## Open and run the project
 
-当前项目已经有一个虚拟环境，位置是：
+Open `C:\Users\JSDYZ\courses\experiment` in PyCharm. Use `C:\Users\JSDYZ\courses\experiment\.venv\Scripts\python.exe` as the Python interpreter. If PyCharm asks whether to trust the project, review the prompt and choose **Trust Project** if you trust its contents.
 
-```text
-C:\Users\JSDYZ\courses\experiment\.venv\Scripts\python.exe
-```
-
-### 第一步：信任项目目录
-
-PyCharm 顶部如果显示 **Project is untrusted**，请手动点击 **Trust Project**，然后确认弹窗。只有在确认项目代码可信时才应执行这一步；这是 PyCharm 的安全保护，不是 Python 报错。
-
-如果顶部提示条已经消失，可以跳过这一步。若找不到按钮，也可以在 **File > Settings > Appearance & Behavior > System Settings > Project > Trusted Locations** 中把下面的项目目录加入可信位置：
-
-```text
-C:\Users\JSDYZ\courses\experiment
-```
-
-之后重新打开项目或重启 PyCharm。
-
-### 第二步：设置 Python Interpreter
-
-1. 打开 **File > Settings**。
-2. 进入 **Project: experiment > Python Interpreter**。
-3. 点击解释器下拉框右侧的添加/设置按钮，选择 **Add Local Interpreter** 或 **Show All**。
-4. 选择 **Existing environment**。
-5. 指定这个文件：
-
-   ```text
-   C:\Users\JSDYZ\courses\experiment\.venv\Scripts\python.exe
-   ```
-
-6. 点击 **OK**，再点击 **Apply > OK**。
-
-如果列表仍然为空，先关闭 Settings，确认已经完成上面的 **Trust Project**，再重新打开设置。也可以在右下角 Python Interpreter 的提示处点击 **Add Interpreter**，选择同一个 `python.exe`。
-
-### 第三步：让 Terminal 显示并自动使用 venv
-
-打开 **File > Settings > Tools > Terminal**，确认 **Activate virtualenv** 已勾选。关闭当前 Terminal 标签页，再新建一个 Terminal。正常情况下，命令提示符前面会显示：
-
-```text
-(.venv) PS C:\Users\JSDYZ\courses\experiment>
-```
-
-如果没有显示 `(.venv)`，可以在 PyCharm Terminal 中手动运行：
+If `.venv` does not exist, create it with Python 3.13:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+py -3.13 -m venv .venv
 ```
 
-如果 PowerShell 阻止脚本执行，不需要修改系统安全策略，直接使用虚拟环境中的 Python 运行命令即可：
+Install the project packages:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m otree devserver
 ```
 
-验证当前解释器是否正确：
-
-```powershell
-python -c "import sys; print(sys.executable)"
-```
-
-输出应包含：
-
-```text
-C:\Users\JSDYZ\courses\experiment\.venv\Scripts\python.exe
-```
-
-
-## 1. 在 PyCharm 打开项目
-
-1. 在 PyCharm 中打开 `C:\Users\JSDYZ\courses\experiment`。
-2. 打开 PyCharm 的 Terminal（终端），确认当前目录是这个项目文件夹。
-3. 如果项目还没有 `.venv` 环境，在终端运行：
-
-   ```powershell
-   py -3.13 -m venv .venv
-   ```
-
-4. 安装项目需要的包：
-
-   ```powershell
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
-
-   这一步不能省略。即使终端前面已经显示 `(.venv)`，也可能还没有安装 oTree；此时直接输入 `otree devserver` 会出现“otree is not recognized”。
-
-5. 在 PyCharm 的 Python Interpreter 设置中选择项目里的 `.venv\Scripts\python.exe`。
-
-如果电脑没有 `py -3.13` 命令，可在 PyCharm 的 Interpreter 设置中选择已安装的 Python 3.13，并用它创建项目虚拟环境。
-
-## 2. 启动本地实验
-
-每次启动实验前，在 PyCharm Terminal 中激活虚拟环境，再启动 oTree：
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-otree devserver
-```
-
-注意：`devserver` 后面不要加反斜杠。正确写法是 `otree devserver`，不是 `otree devserver\`。
-
-如果虚拟环境已经激活但仍然提示找不到 `otree`，先安装依赖：
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-然后再次运行：
-
-```powershell
-otree devserver
-```
-
-也可以直接使用虚拟环境中的 oTree 可执行文件：
+Start the local server:
 
 ```powershell
 .\.venv\Scripts\otree.exe devserver
 ```
 
-保持这个终端窗口运行，然后在浏览器打开：
+Open `http://localhost:8000`, select **Demo**, and choose **risk_bargaining**. The demo creates eight participant links. Open all eight links in separate tabs or windows. Some pages wait until a partner or the whole session is ready.
 
-```text
-http://localhost:8000
-```
+## What participants do
 
-选择 **Demo**，再选择 **risk_bargaining**。Demo 会创建 8 个演示参与者的链接。测试时把这些链接分别放在多个浏览器标签页或窗口中使用；每个参与者都要完成当前页面，才能进入后续页面。
+1. **Welcome:** Read about the three stages and how pay is decided.
+2. **Stage 1:** Each person has $10 and chooses a whole dollar amount from $0 to $10 to invest. The money not invested is kept. With a 50% chance of a positive return, the money invested comes back with an extra 1.5 times that amount. With a 50% chance of no return, all money invested is lost. If Stage 1 is picked for payment, the person gets half of this Stage 1 total.
+3. **Stage 2:** The computer pairs a person who invested more in Stage 1 with a person who invested less. It assigns each pair to one of four groups. Groups 1 and 2 get their new Stage 2 money and go straight to Stage 3. Groups 3 and 4 type four lines of 24 letters. There is no time limit. A clock shows the time taken. The lines contain only letters and leave out letters that are easy to confuse with numbers or other letters.
+4. **Stage 2 summary and private answer:** One page shows the group's Stage 2 task result and each person's money. A separate page asks each person to imagine choosing the investment for the whole group alone. That page uses the same slider and return display as Stage 1. The partner does not see this answer. It does not set the later group choice or change pay.
+5. **Stage 3:** Partners stay with the same person as in Stage 2. They have 10 minutes to chat and confirm the same whole dollar investment amount from $0 to $10. Either partner can choose **Do not invest**, which ends Stage 3 without an investment. If they do not confirm the same amount within 10 minutes, there is no investment. In either case, each person keeps the amount they got in Stage 2. If they agree on an amount, the group invests it. The group keeps the money it does not invest. After a positive return or no return, the Stage 3 group final amount is split in the same proportion as the Stage 2 amounts: $8/$2 groups split it 8:2, and $5/$5 groups split it 5:5. For example, if an $8/$2 group ends with $25, the two Stage 3 personal final amounts are $20 and $5. A pair can see its result after both partners finish, without waiting for other pairs.
+6. **Result:** The computer picks either Stage 1 or Stage 3 at random for payment. If it picks Stage 1, a person gets half of their Stage 1 final amount. If it picks Stage 3, the person gets their full Stage 3 personal final amount: their proportional share of the group's final amount after an investment, or the money they got in Stage 2 if the group did not invest. Payments are rounded to cents. The result page shows the amount paid to the person in dollars, and the oTree payoff field stores that same amount.
 
+Stage 2 gives new money for Stage 3. It does not change the Stage 1 result. It is not added to the final payment on top of the selected stage's result.
 
-## 3. 怎样覆盖四种 Stage 2 条件
+### The four Stage 2 groups
 
-演示人数在 `settings.py` 中设为 8，仅用于本地 Demo。8 人组成 4 对，能覆盖以下四种条件各一对：
+| Group | What happens |
+| --- | --- |
+| 1 | Each person gets $5. There is no task. |
+| 2 | One person gets $8 and the other gets $2. The computer picks who gets each amount. There is no task. |
+| 3 | Each person gets $5 after both finish typing. |
+| 4 | The faster typist gets $8 and the other gets $2. If they tie, the computer picks one of them. Each has a 50% chance of getting $8. |
 
-| 条件 | 代币分配 | Stage 2 页面 |
-| --- | --- | --- |
-| T1 | 双方各 50 | 休息 5 分钟 |
-| T2 | 一人 80、一人 20，随机决定谁拿哪份 | 休息 5 分钟 |
-| T3 | 双方各 50 | 打字任务 |
-| T4 | 一人 80、一人 20，随机决定谁拿哪份 | 打字任务 |
+The eight-person demo has four pairs and can show all four groups. Real sessions can have a different number of participants, but the number must be even. Set that number when creating the session in oTree. The `num_demo_participants=8` setting is for Demo only.
 
-Stage 1 中每人独立投资 0–100 代币；成功时得到安全保留额加上 2.5 倍风险投资，失败时只得到安全保留额，两种结果各有 50% 概率。Stage 1 完成后，系统按个人投资选择从高到低排序，并将高风险选择者与低风险选择者配成一对；同一选择的先后顺序随机打散。处理条件再随机分配，并尽量让四种条件的组数相同。每个 session 的参与人数可按实际需要设置，不固定为 160；由于参与者两人一组，人数必须是偶数。真实实验 session 的人数在 oTree 管理页面创建 session 时填写，和这里的 8 人 Demo 设置无关。
+## Check the project
 
-## 4. 判断是否运行正常
-
-### 快速检查
-
-在 PyCharm Terminal 中运行：
+Run a Python syntax check:
 
 ```powershell
 .\.venv\Scripts\python.exe -m compileall -q settings.py risk_bargaining
 ```
 
-如果命令没有报错并回到提示符，Python 语法检查通过。然后启动 `otree devserver`：
+Then complete a fresh demo with eight participants. Check that each pair sees the right Stage 2 group, the typing task has four lines and a clock, Groups 1 and 2 go straight to Stage 3, the private answer does not set the later slider, partners get 10 minutes to agree, and the result shows the chosen payment stage and dollar amount. Check an agreement, a Do not invest choice, and a 10-minute disagreement. The Stage 3 personal final amounts should follow the Stage 2 split for an agreement and equal the Stage 2 amounts without one.
 
-- 终端没有出现启动错误；
-- `http://localhost:8000` 能打开 oTree 页面；
-- **Demo** 能创建 `risk_bargaining` 演示 session；
-- 页面没有模板错误或服务器错误提示。
+## If something goes wrong
 
-这些只能证明程序启动并能打开页面；要确认实验流程，需要继续做下面的完整检查。
+- **`otree` is not recognized:** Install the packages in `.venv`, then use `.\.venv\Scripts\otree.exe devserver`.
+- **Port 8000 is in use:** Stop the other local server using that port, then restart this project.
+- **A participant remains on a wait page:** Complete the page for their partner, or for all participants if the page waits for everyone.
+- **A group is missing:** Start a new eight-person demo. Four participants make only two pairs, so they cannot cover all four groups.
 
-### 完整流程检查
-
-用 8 个演示参与者链接完成一次实验，并确认：
-
-1. 每位参与者都能用滑块提交个人 Stage 1 投资选择，并看到安全保留额与项目成功时的金额。
-2. 系统将投资选择较高者与较低者配成一对；四对参与者分别看到 T1、T2、T3、T4 条件。
-3. T1/T2 页面进入五分钟休息；计时结束后可以继续。T3/T4 页面要求输入 15 段、每段 52 个字符的相同字符串；粘贴关闭，输入错误时须按 Backspace 更正。
-4. T2 中 80 代币角色在高风险与低风险选择者之间随机分配，并在可行时尽量各占一半；T4 中较快完成打字者获得 80 代币，另一人获得 20 代币。
-5. 每对参与者完成私下提议后，同时开始三分钟聊天和谈判。双方滑块选择并确认相同金额时，使用该金额。
-6. 三分钟结束时若双方没有确认相同金额，电脑随机选取 0–100 的整数，并使用该金额。
-7. 结果页显示 Stage 1 个人收益、最终投资、Stage 3 小组收益，以及被随机选作付款的阶段和个人收益。
-
-休息组的倒计时需要等满 5 分钟，这属于设计规定。完成 Demo 不会证明随机收益的概率分布在统计上精确为 50/50；该概率由代码中的随机抽取规则实现。
-
-## 5. 常见问题
-
-- **PowerShell 提示找不到 `otree`：** 确认终端前面有 `(.venv)`，运行 `python -m pip install -r requirements.txt` 安装依赖；启动时使用 `otree devserver`，不要在末尾加 `\`。如果仍找不到命令，使用 `.\.venv\Scripts\otree.exe devserver`。
-- **端口 8000 已被占用：** 先找到并停止另一个仍在运行的 oTree 开发服务器，再启动本项目。
-- **页面停在等待界面：** 这是多人实验的正常现象。检查同组伙伴（或 Stage 1 全体参与者）是否也已提交页面。
-- **四种条件没有全部出现：** 用 8 人 Demo 完整创建一个新 session。4 人 Demo 只有两对，不能覆盖四种条件。
-
-## 实验页面说明
-
-所有受试者页面使用简单英文说明。各阶段有统一的响应式样式；Stage 2 分组页、休息页和打字页按处理条件分别显示，后续提议、谈判和结果页也会显示参与者所在条件。
-
-
-
+Participant pages use `_static/risk_bargaining/study.css` for layout. The HTML pages are in `risk_bargaining/templates/risk_bargaining`. Page order and group rules are in `risk_bargaining/__init__.py`.

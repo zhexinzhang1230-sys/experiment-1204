@@ -1,26 +1,49 @@
 {% extends "global/Page.html" %}
 {% load otree static %}
 
-{% block title %}Your private choice{% endblock %}
+{% block title %}Stage 3: Your private choice{% endblock %}
 {% block content %}
-<div class="study-kicker">Stage 3 · Your own view</div>
-<div class="study-condition {{ treatment_class }}">{{ condition_title }}</div>
-<div class="study-panel mt-3">
-    <p><strong>How you got your Stage 2 tokens</strong></p>
-    <p>{{ stage2_rule }}</p>
-</div>
-<h2 class="h4 mt-3">Stage 2 result</h2>
-<div class="study-amounts">
-    <div class="study-amount">You<strong>{{ endowment }} tokens for Stage 2</strong></div>
-    <div class="study-amount">Your partner<strong>{{ partner_endowment }} tokens for Stage 2</strong></div>
-</div>
+<div class="study-condition {{ treatment_class }}">You belong to {{ condition_title }}.</div>
+<p class="study-lead">Imagine you alone can decide how much your whole group invests. You do not need to think about what your partner wants.</p>
+<p>You are still with the same partner you had in Stage 2. You are choosing how much of your group's full $10 to invest.</p>
+<p><strong>This is only an imagined choice.</strong> Your partner will not see your answer. It will not affect the real group investment or your final payment. Later, you and your partner will make the real investment choice together.</p>
 <div class="study-panel">
-    <p>These are the results of Stage 2. You and your partner will keep these same token amounts for Stage 3.</p>
-    <p>You are still with the same partner. These tokens are separate from Stage 1.</p>
+    <p>Your group has $10. In this imagined choice, you alone decide how much of the group's $10 to invest. You can choose any whole dollar amount from $0 to $10, including $0 or $10.</p>
+    <p>Your group always keeps the money it does not invest, no matter what happens to the investment.</p>
+    <p>The investment has a 50% chance of a positive return. If that happens, your group gets back the money it invested, plus 1.5 times that amount as extra money.</p>
+    <p>There is also a 50% chance of no return. If that happens, your group loses the money it invested.</p>
 </div>
-<h2 class="h4 mt-4">Stage 3 private choice</h2>
-<p class="study-lead">Choose the amount you would like your group to invest. Your partner will not see this choice.</p>
-{{ formfield 'private_proposal' label='Your choice (0 to 100 tokens)' }}
+<p>In this imagined choice, the group's final amount would be split the same way as in the real Stage 3 choice. You would get {{ your_share_percent }}%, and your partner would get {{ partner_share_percent }}%.</p>
+<p>For example, if the group's final amount were $25, you would get ${{ example_your_amount|to2 }} and your partner would get ${{ example_partner_amount|to2 }}.</p>
+<label for="private_slider" class="form-label fw-semibold">If you alone could decide, how much would your group invest?</label>
+<div class="d-flex justify-content-between small text-secondary"><span>$0</span><span>$10</span></div>
+<input id="private_slider" type="range" class="form-range" min="0" max="10" step="1" value="{{ initial_private_proposal }}" aria-label="Choose a private group investment">
+<input type="hidden" name="private_proposal" id="private_proposal" value="{{ initial_private_proposal }}">
+<p class="text-center fs-5 fw-semibold">You chose to invest $<span id="private_amount">{{ initial_private_proposal }}</span> for your group.</p>
+<p class="study-muted">If this were your group's real choice, you and your partner could get:</p>
+<div class="study-amounts">
+    <div class="study-amount">Positive return<br>You<strong>$<span id="private_success">0.00</span></strong>Your partner<strong>$<span id="private_partner_success">0.00</span></strong></div>
+    <div class="study-amount">No return<br>You<strong>$<span id="private_failure">0.00</span></strong>Your partner<strong>$<span id="private_partner_failure">0.00</span></strong></div>
+</div>
 {{ next_button }}
 {% endblock %}
-
+{% block scripts %}
+<script>
+const privateSlider = document.getElementById('private_slider');
+const yourShare = {{ endowment }} / 10;
+const partnerShare = {{ partner_endowment }} / 10;
+function updatePrivateDisplay() {
+  const investment = Number(privateSlider.value);
+  const kept = 10 - investment;
+  const positiveAmount = kept + 2.5 * investment;
+  document.getElementById('private_proposal').value = investment;
+  document.getElementById('private_amount').textContent = investment;
+  document.getElementById('private_success').textContent = (positiveAmount * yourShare).toFixed(2);
+  document.getElementById('private_partner_success').textContent = (positiveAmount * partnerShare).toFixed(2);
+  document.getElementById('private_failure').textContent = (kept * yourShare).toFixed(2);
+  document.getElementById('private_partner_failure').textContent = (kept * partnerShare).toFixed(2);
+}
+privateSlider.addEventListener('input', updatePrivateDisplay);
+updatePrivateDisplay();
+</script>
+{% endblock %}

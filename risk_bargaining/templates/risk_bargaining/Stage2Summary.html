@@ -1,0 +1,21 @@
+{% extends "global/Page.html" %}
+{% load otree static %}
+
+{% block title %}Stage 3{% endblock %}
+{% block content %}
+<div class="study-condition {{ treatment_class }}">You belong to {{ condition_title }}.</div>
+<div class="study-panel">
+    <p><strong>What happened in Stage 2</strong></p>
+    <p>{{ stage2_rule }}</p>
+    {% if typing_result %}<p>{{ typing_result }}</p>{% endif %}
+</div>
+<div class="study-amounts">
+    <div class="study-amount">You have<strong>${{ endowment }}</strong></div>
+    <div class="study-amount">Your partner has<strong>${{ partner_endowment }}</strong></div>
+</div>
+<p>You are still with the same partner you had in Stage 2. You and your partner have $10 in all for Stage 3. You will not get any more money in Stage 3.</p>
+<p>If either of you chooses not to invest, or you do not agree on an amount within 10 minutes, your group does not invest. Your Stage 3 final amount is the money you got in Stage 2.</p>
+<p>If your group invests, you get {{ your_share_percent }}% of the group's Stage 3 final amount. Your partner gets {{ partner_share_percent }}%.</p>
+<p>For example, if your group's Stage 3 final amount is $25, you get ${{ example_your_amount|to2 }} and your partner gets ${{ example_partner_amount|to2 }}.</p>
+{{ next_button }}
+{% endblock %}
